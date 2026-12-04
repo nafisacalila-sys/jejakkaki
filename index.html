@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JejakKaki — Penerjemah Kebisingan &amp; Getaran Mesin Harian</title>
+  <meta name="description" content="Deteksi dini kebisingan dan getaran mesin harian dengan analisis suara yang mudah dipahami." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="JejakKaki — Pemeriksaan Suara Mesin" />
+  <meta property="og:description" content="Deteksi dini kebisingan dan getaran mesin harian dengan analisis suara yang mudah dipahami." />
+  <meta property="og:image" content="share-preview.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="JejakKaki — Pemeriksaan Suara Mesin" />
+  <meta name="twitter:description" content="Deteksi dini kebisingan dan getaran mesin harian dengan analisis suara yang mudah dipahami." />
+  <meta name="twitter:image" content="share-preview.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h3l2.5-7 4 14 3-9 2.5 4H22" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">JejakKaki</h1>
+          <p class="brand-subtitle">Penerjemah Kebisingan &amp; Getaran Mesin Harian</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="openSettingsBtn" class="icon-pill" type="button" title="Pengaturan Gemini API Key">
+          <span id="apiStatusBadge" class="status-dot dot-muted" aria-hidden="true"></span>
+          <span class="pill-text">Pengaturan AI</span>
+        </button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Ganti tema gelap atau terang" title="Ganti Tema">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Langkah 1: Pilih Kategori -->
+      <section class="card" aria-labelledby="categoryHeading">
+        <div class="section-header">
+          <span class="step-badge">1</span>
+          <div>
+            <h2 id="categoryHeading" class="section-title">Pilih Kategori Perangkat</h2>
+            <p class="section-desc">Bantu sistem menyesuaikan karakter suara normal perangkat Anda.</p>
+          </div>
+        </div>
+
+        <div class="category-grid" role="radiogroup" aria-label="Kategori Perangkat">
+          <button type="button" class="category-btn active" data-category="laptop" aria-checked="true" role="radio">
+            <span class="cat-icon" aria-hidden="true">💻</span>
+            <span class="cat-name">Laptop / PC</span>
+            <span class="cat-hint">Kipas, harddisk, coil whine</span>
+          </button>
+          <button type="button" class="category-btn" data-category="motor" aria-checked="false" role="radio">
+            <span class="cat-icon" aria-hidden="true">🏍️</span>
+            <span class="cat-name">Motor / Kendaraan</span>
+            <span class="cat-hint">Mesin, keteng, CVT, knalpot</span>
+          </button>
+          <button type="button" class="category-btn" data-category="elektronik" aria-checked="false" role="radio">
+            <span class="cat-icon" aria-hidden="true">❄️</span>
+            <span class="cat-name">Elektronik Rumah</span>
+            <span class="cat-hint">AC, kulkas, mesin cuci</span>
+          </button>
+          <button type="button" class="category-btn" data-category="lainnya" aria-checked="false" role="radio">
+            <span class="cat-icon" aria-hidden="true">⚙️</span>
+            <span class="cat-name">Lainnya</span>
+            <span class="cat-hint">Pompa air, blender, dll.</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Langkah 2: Rekam & Visualisasi Real-Time -->
+      <section class="card recorder-card" aria-labelledby="recorderHeading">
+        <div class="section-header recorder-header">
+          <div class="section-header-left">
+            <span class="step-badge">2</span>
+            <div>
+              <h2 id="recorderHeading" class="section-title">Rekam &amp; Pantau Suara Mesin</h2>
+              <p class="section-desc">Dekatkan mikrofon 10–20 cm dari sumber bunyi selama 5 detik.</p>
+            </div>
+          </div>
+          <span id="statusPill" class="state-pill state-idle">Siap Merekam</span>
+        </div>
+
+        <!-- Canvas Waveform -->
+        <div class="visualizer-wrap">
+          <canvas id="waveformCanvas" aria-label="Visualisasi gelombang suara secara real-time"></canvas>
+          <div class="countdown-overlay" aria-live="polite">
+            <span id="countdownDisplay" class="countdown-text">5.0 dtk</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressBarFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Metrik Real-Time (Hz & dB) -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Frekuensi Dominan</span>
+            <strong id="freqValue" class="metric-value">-- Hz</strong>
+            <span id="freqDesc" class="metric-sub">Menunggu suara...</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Tingkat Kebisingan</span>
+            <strong id="dbValue" class="metric-value">-- dB</strong>
+            <div class="db-meter-track" aria-hidden="true">
+              <div id="dbMeterFill" class="db-meter-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner Peringatan / Informasi -->
+        <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+        <!-- Tombol Aksi Utama -->
+        <div class="controls-wrap">
+          <button id="recordBtn" class="btn-record" type="button">
+            <span class="record-dot" aria-hidden="true"></span>
+            <span id="recordBtnText">Rekam Suara Mesin (5 Detik)</span>
+          </button>
+
+          <div class="secondary-controls">
+            <button id="demoBtn" class="btn-secondary" type="button">
+              🔊 Coba Contoh Suara Bermasalah
+            </button>
+            <button id="cancelBtn" class="btn-danger-outline hidden" type="button">
+              Batalkan
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Langkah 3: Hasil Diagnosis -->
+      <section id="resultSection" class="card result-card hidden" aria-live="polite">
+        <div class="result-top">
+          <div class="result-badges">
+            <span id="resultStatusBadge" class="diagnosis-badge">Status</span>
+            <span id="resultModeTag" class="mode-tag">Gemini AI</span>
+          </div>
+          <span id="resultCategoryMeta" class="result-meta"></span>
+        </div>
+
+        <h2 id="resultTitle" class="result-title">Judul Diagnosis</h2>
+        <p id="resultExplanation" class="result-explanation"></p>
+
+        <div class="result-block">
+          <h3 class="block-title">🛠️ Pertolongan Pertama (3 Langkah Praktis)</h3>
+          <ol id="resultStepsList" class="steps-list"></ol>
+        </div>
+
+        <div class="urgency-box">
+          <span class="urgency-label">⏱️ Estimasi Urgensi ke Teknisi</span>
+          <p id="resultUrgency" class="urgency-text"></p>
+        </div>
+
+        <div class="secondary-controls share-controls">
+          <button id="shareResultBtn" class="btn-primary-small" type="button">Bagikan Hasil sebagai Gambar</button>
+        </div>
+
+        <div class="audio-review-box">
+          <div class="audio-review-header">
+            <span class="audio-review-title">Putar Ulang Rekaman (5 Detik)</span>
+            <span id="telemetrySummary" class="telemetry-text"></span>
+          </div>
+          <audio id="audioPlayback" controls></audio>
+        </div>
+
+        <div id="reanalyzeWrap" class="reanalyze-wrap hidden">
+          <button id="reanalyzeAiBtn" class="btn-primary-small" type="button">
+            ✨ Analisis Rekaman Ini dengan Gemini AI
+          </button>
+        </div>
+      </section>
+
+      <!-- Riwayat Singkat -->
+      <section id="historySection" class="card history-card hidden" aria-labelledby="historyHeading">
+        <div class="history-header">
+          <h2 id="historyHeading" class="section-title">Riwayat Pemeriksaan Terakhir</h2>
+          <button id="clearHistoryBtn" class="btn-text-danger" type="button">Hapus Riwayat</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p><strong>JejakKaki</strong> — Deteksi dini berbasis akustik. Diagnosis bersifat edukatif dan tidak menggantikan pemeriksaan teknisi profesional.</p>
+    </footer>
+  </div>
+
+  <!-- Modal Pengaturan Gemini API -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">Pengaturan Analisis AI (Gemini)</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Tutup pengaturan">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          API Key disimpan secara lokal di <code>localStorage</code> browser Anda dan hanya dikirim langsung ke server resmi Google Gemini saat menganalisis audio.
+        </p>
+
+        <div class="form-group">
+          <label for="apiKeyInput" class="form-label">Gemini API Key</label>
+          <div class="input-row">
+            <input id="apiKeyInput" type="password" class="form-input" placeholder="AIzaSy..." autocomplete="off" />
+            <button id="toggleApiKeyBtn" class="btn-secondary-small" type="button">Lihat</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modelSelect" class="form-label">Model Gemini Multimodal</label>
+          <select id="modelSelect" class="form-input">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Direkomendasikan — Cepat &amp; Akurat)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Analisis Lebih Mendalam)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash (Alternatif Stabil)</option>
+          </select>
+        </div>
+
+        <div id="settingsFeedback" class="settings-feedback hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="deleteApiKeyBtn" class="btn-text-danger" type="button">Hapus Key</button>
+        <button id="saveSettingsBtn" class="btn-primary-small" type="button">Simpan Pengaturan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Mode Simulasi / Demo -->
+  <div id="demoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="demoModalTitle" class="modal-title">Coba Contoh Suara Bermasalah</h2>
+        <button id="closeDemoBtn" class="icon-btn" type="button" aria-label="Tutup pilihan demo">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Pilih salah satu skenario suara sintetis di bawah ini. Suara akan diputar selama 5 detik sambil menggerakkan grafik gelombang, Hz, dan dB secara nyata.
+        </p>
+
+        <div id="demoUseAiWrapper" class="checkbox-row hidden">
+          <label class="checkbox-label">
+            <input id="demoUseAiCheckbox" type="checkbox" />
+            <span>Kirim suara simulasi ini langsung ke <strong>Gemini API</strong> (API Key terdeteksi)</span>
+          </label>
+        </div>
+
+        <div id="demoList" class="demo-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>

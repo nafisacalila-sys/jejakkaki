@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f3f6fb"/>
+  <rect width="1200" height="18" fill="#2563eb"/>
+  <rect x="64" y="70" width="1072" height="490" rx="28" fill="#ffffff"/>
+  <circle cx="142" cy="145" r="36" fill="#2563eb"/>
+  <path d="M111 145h9l8-21 13 42 10-28 8 13h13" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+  <text x="202" y="157" fill="#101828" font-family="Arial, sans-serif" font-size="44" font-weight="700">JejakKaki</text>
+  <text x="104" y="258" fill="#2563eb" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="3">PEMERIKSAAN SUARA MESIN</text>
+  <text x="104" y="337" fill="#101828" font-family="Arial, sans-serif" font-size="50" font-weight="700">Kenali bunyi mesin</text>
+  <text x="104" y="400" fill="#101828" font-family="Arial, sans-serif" font-size="50" font-weight="700">sebelum menjadi masalah.</text>
+  <text x="104" y="470" fill="#526075" font-family="Arial, sans-serif" font-size="27">Deteksi dini kebisingan dan getaran dengan analisis suara.</text>
+  <path d="M104 515h992" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="104" y="548" fill="#526075" font-family="Arial, sans-serif" font-size="20">Informasi edukatif untuk perangkat dan mesin harian</text>
+</svg>
